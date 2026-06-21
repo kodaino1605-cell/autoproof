@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AutoProof — AI業務自動化スキル認定</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --blue: #0055FF;
+      --blue-dark: #0040CC;
+      --blue-light: #EEF3FF;
+      --navy: #0A0F2C;
+      --green: #10b981;
+      --green-light: #ECFDF5;
+      --red-light: #FEF2F2;
+      --red: #DC2626;
+      --gray-50: #F8FAFC;
+      --gray-100: #F1F5F9;
+      --gray-200: #E2E8F0;
+      --gray-400: #94A3B8;
+      --gray-600: #475569;
+      --gray-800: #1E293B;
+      --radius: 12px;
+      --shadow: 0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.04);
+      --shadow-md: 0 4px 6px rgba(0,0,0,.07), 0 2px 4px rgba(0,0,0,.05);
+    }
+
+    body {
+      font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', -apple-system, sans-serif;
+      background: var(--gray-50);
+      color: var(--gray-800);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    /* ---- Layout ---- */
+    .page { max-width: 680px; margin: 0 auto; padding: 32px 16px 64px; }
+
+    /* ---- Header ---- */
+    .header { margin-bottom: 32px; }
+    .logo { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+    .logo-mark {
+      width: 32px; height: 32px; background: var(--blue); border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px; font-weight: 900; color: white; letter-spacing: -1px;
+    }
+    .logo-name { font-size: 20px; font-weight: 800; color: var(--navy); letter-spacing: -.5px; }
+    .logo-sub { font-size: 12px; color: var(--gray-400); font-weight: 500; letter-spacing: .05em; }
+
+    /* ---- Progress ---- */
+    .progress-wrap { margin-bottom: 28px; }
+    .progress-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .progress-label { font-size: 12px; font-weight: 700; color: var(--blue); letter-spacing: .05em; }
+    .progress-count { font-size: 12px; color: var(--gray-400); }
+    .progress-bar { height: 4px; background: var(--gray-200); border-radius: 2px; }
+    .progress-fill { height: 100%; background: var(--blue); border-radius: 2px; transition: width .5s ease; }
+
+    /* ---- Card ---- */
+    .card {
+      background: white; border-radius: var(--radius);
+      box-shadow: var(--shadow); margin-bottom: 16px; overflow: hidden;
+    }
+    .card-body { padding: 24px; }
+    .card-footer { padding: 16px 24px; background: var(--gray-50); border-top: 1px solid var(--gray-200); }
+
+    /* ---- Topic card ---- */
+    .topic-tags { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+    .tag {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 700;
+    }
+    .tag-blue { background: var(--blue-light); color: var(--blue); }
+    .tag-orange { background: #FFF7ED; color: #C2410C; }
+    .tag-green { background: var(--green-light); color: #065F46; }
+
+    .topic-title { font-size: 22px; font-weight: 800; line-height: 1.3; margin-bottom: 10px; color: var(--navy); }
+    .topic-desc { font-size: 14px; color: var(--gray-600); line-height: 1.8; }
+
+    /* ---- Flow steps on TOP ---- */
+    .flow-list { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+    .flow-item { display: flex; gap: 12px; align-items: flex-start; }
+    .flow-num {
+      flex-shrink: 0; width: 26px; height: 26px; border-radius: 50%;
+      background: var(--blue); color: white; font-size: 12px; font-weight: 800;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .flow-text { font-size: 14px; color: var(--gray-600); line-height: 1.6; padding-top: 3px; }
+    .flow-text strong { color: var(--gray-800); }
+
+    /* ---- Lesson box ---- */
+    .lesson-box {
+      border-left: 3px solid var(--blue); background: var(--blue-light);
+      border-radius: 0 8px 8px 0; padding: 20px 20px 20px 20px; margin-bottom: 24px;
+    }
+    .lesson-header {
+      font-size: 11px; font-weight: 800; color: var(--blue);
+      letter-spacing: .08em; text-transform: uppercase; margin-bottom: 14px;
+    }
+    .lesson-box h4 {
+      font-size: 13px; font-weight: 800; color: var(--navy);
+      margin: 14px 0 6px; letter-spacing: .02em;
+    }
+    .lesson-box h4:first-of-type { margin-top: 0; }
+    .lesson-box p { font-size: 13px; color: var(--gray-600); line-height: 1.8; margin-bottom: 6px; }
+    .lesson-box ul { list-style: none; padding: 0; }
+    .lesson-box ul li {
+      font-size: 13px; color: var(--gray-700); line-height: 1.7;
+      padding: 2px 0 2px 16px; position: relative;
+    }
+    .lesson-box ul li::before { content: '›'; position: absolute; left: 0; color: var(--blue); font-weight: 700; }
+    .lesson-highlight {
+      display: inline-block; background: white; border: 1px solid var(--blue);
+      color: var(--blue); border-radius: 4px; padding: 1px 6px;
+      font-size: 12px; font-weight: 700;
+    }
+    .lesson-flow {
+      display: flex; flex-direction: column; gap: 4px; margin: 10px 0;
+      padding: 12px; background: white; border-radius: 8px;
+    }
+    .lesson-flow-item { font-size: 12px; color: var(--gray-600); display: flex; align-items: center; gap: 6px; }
+    .lesson-flow-item .step-num {
+      flex-shrink: 0; font-size: 10px; font-weight: 800; color: white;
+      background: var(--blue); padding: 1px 5px; border-radius: 3px;
+    }
+    .lesson-flow-item.highlight .step-num { background: var(--red); }
+    .lesson-flow-item.highlight { color: var(--gray-800); font-weight: 700; }
+    .lesson-tool-chain {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+      margin: 10px 0; padding: 12px; background: white; border-radius: 8px;
+    }
+    .tool-chip {
+      font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 4px;
+      background: var(--gray-100); color: var(--gray-800);
+    }
+    .tool-arrow { color: var(--gray-400); font-size: 12px; }
+    .lesson-tip {
+      background: white; border-radius: 6px; padding: 10px 12px;
+      font-size: 12px; color: var(--gray-600); line-height: 1.7; margin-top: 10px;
+    }
+    .lesson-tip strong { color: var(--gray-800); }
+
+    /* ---- Question ---- */
+    .step-theme { font-size: 12px; font-weight: 700; color: var(--blue); letter-spacing: .05em; margin-bottom: 6px; }
+    .question { font-size: 17px; font-weight: 800; line-height: 1.5; color: var(--navy); margin-bottom: 10px; }
+    .hint { font-size: 12px; color: var(--gray-400); background: var(--gray-50); border-radius: 6px; padding: 8px 12px; margin-bottom: 16px; }
+
+    textarea {
+      width: 100%; min-height: 140px; padding: 14px; border: 2px solid var(--gray-200);
+      border-radius: 8px; font-size: 14px; font-family: inherit; line-height: 1.7;
+      resize: vertical; outline: none; transition: border-color .2s; color: var(--gray-800);
+    }
+    textarea:focus { border-color: var(--blue); }
+    textarea::placeholder { color: var(--gray-400); }
+
+    /* ---- Buttons ---- */
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 11px 24px; border: none; border-radius: 8px;
+      font-size: 14px; font-weight: 700; cursor: pointer; font-family: inherit;
+      transition: all .15s; text-decoration: none;
+    }
+    .btn-primary { background: var(--blue); color: white; }
+    .btn-primary:hover { background: var(--blue-dark); transform: translateY(-1px); box-shadow: var(--shadow-md); }
+    .btn-primary:disabled { background: var(--gray-400); cursor: not-allowed; transform: none; box-shadow: none; }
+    .btn-lg { padding: 14px 32px; font-size: 15px; }
+    .btn-full { width: 100%; justify-content: center; }
+    .btn-ghost { background: var(--gray-100); color: var(--gray-800); }
+    .btn-ghost:hover { background: var(--gray-200); }
+
+    /* ---- Feedback ---- */
+    .feedback-box {
+      background: var(--green-light); border: 1px solid #A7F3D0;
+      border-radius: 8px; padding: 18px 20px; margin-top: 20px;
+    }
+    .feedback-score { font-size: 20px; font-weight: 800; color: var(--green); margin-bottom: 8px; }
+    .feedback-text { font-size: 13px; line-height: 1.8; color: var(--gray-700); }
+    .model-answer-box {
+      background: white; border: 1px solid #A7F3D0; border-radius: 6px;
+      padding: 14px 16px; margin-top: 14px;
+    }
+    .model-answer-label { font-size: 10px; font-weight: 800; color: var(--green); letter-spacing: .08em; margin-bottom: 6px; }
+    .model-answer-text { font-size: 13px; color: var(--gray-700); line-height: 1.8; }
+
+    /* ---- Loading spinner ---- */
+    .spinner {
+      width: 16px; height: 16px; border: 2px solid rgba(255,255,255,.4);
+      border-top-color: white; border-radius: 50%; animation: spin .7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ---- Result ---- */
+    .result-score-section { text-align: center; padding: 32px 24px; }
+    .result-score-label { font-size: 12px; font-weight: 700; color: var(--gray-400); letter-spacing: .1em; margin-bottom: 8px; }
+    .result-score-number { font-size: 80px; font-weight: 900; color: var(--blue); line-height: 1; letter-spacing: -3px; }
+    .result-score-denom { font-size: 28px; font-weight: 400; color: var(--gray-400); }
+
+    .result-label { font-size: 10px; font-weight: 800; color: var(--gray-400); letter-spacing: .1em; text-transform: uppercase; margin-bottom: 6px; }
+    .result-section { padding: 16px 0; border-bottom: 1px solid var(--gray-100); }
+    .result-section:last-of-type { border-bottom: none; }
+    .result-value { font-size: 14px; color: var(--gray-700); line-height: 1.7; }
+
+    .hours-row { display: flex; align-items: center; gap: 12px; margin: 10px 0; }
+    .hours-box { flex: 1; text-align: center; padding: 14px 8px; border-radius: 8px; }
+    .hours-box.before { background: var(--red-light); }
+    .hours-box.after { background: var(--green-light); }
+    .hours-tag { font-size: 10px; font-weight: 800; letter-spacing: .08em; margin-bottom: 4px; }
+    .hours-box.before .hours-tag { color: var(--red); }
+    .hours-box.after .hours-tag { color: var(--green); }
+    .hours-num { font-size: 30px; font-weight: 900; line-height: 1; }
+    .hours-box.before .hours-num { color: var(--red); }
+    .hours-box.after .hours-num { color: var(--green); }
+    .hours-unit { font-size: 11px; color: var(--gray-400); }
+    .hours-arrow { font-size: 20px; color: var(--gray-400); flex-shrink: 0; }
+
+    .reduction-badge {
+      display: inline-block; background: var(--green-light); color: var(--green);
+      font-size: 14px; font-weight: 800; padding: 5px 14px; border-radius: 20px; margin-top: 6px;
+    }
+
+    .tools-wrap { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .tools-chip { background: var(--blue-light); color: var(--blue); font-size: 12px; font-weight: 700; padding: 4px 12px; border-radius: 20px; }
+
+    .copy-block {
+      background: var(--gray-50); border: 1px solid var(--gray-200); border-radius: 8px;
+      padding: 16px; font-size: 12px; line-height: 1.9; color: var(--gray-600);
+      white-space: pre-wrap; margin: 16px 0; font-family: monospace;
+    }
+
+    /* ---- Divider ---- */
+    .divider { height: 1px; background: var(--gray-100); margin: 4px 0; }
+
+    /* ---- Error ---- */
+    .error-msg { background: var(--red-light); color: var(--red); border-radius: 6px; padding: 10px 14px; font-size: 13px; margin-top: 10px; display: none; }
+    .error-msg.show { display: block; }
+
+    /* ---- Utility ---- */
+    .hidden { display: none !important; }
+    .mt-12 { margin-top: 12px; }
+    .mt-16 { margin-top: 16px; }
+    .flex-gap { display: flex; gap: 10px; }
+  </style>
+</head>
+<body>
+<div class="page">
+
+  <!-- ===================== TOP ===================== -->
+  <div id="screen-top">
+    <div class="header">
+      <div class="logo">
+        <div class="logo-mark">AP</div>
+        <div class="logo-name">AutoProof</div>
+      </div>
+      <div class="logo-sub">AI AUTOMATION SKILL CERTIFICATION</div>
+    </div>
+
+    <div class="card">
+      <div class="card-body">
+        <div class="topic-tags">
+          <span class="tag tag-blue">研修課題</span>
+          <span class="tag tag-orange">週10時間の手作業</span>
+          <span class="tag tag-green">②コミュニケーション ＋ ③判断支援</span>
+        </div>
+        <div class="topic-title">問い合わせメール対応の自動化</div>
+        <div class="topic-desc">
+          問い合わせメールを一件ずつ読んで、返信文を手作業で作成・送信している業務をAIで自動化します。
+          3つのステップで業務分析から実装計画まで学び、AIワーカーとしてのスキルを証明します。
+        </div>
+      </div>
+      <div class="card-footer">
+        <ul class="flow-list">
+          <li class="flow-item">
+            <div class="flow-num">1</div>
+            <div class="flow-text"><strong>業務を3分類して問題を特定する</strong>　—　AIが得意な業務の型を理解する</div>
+          </li>
+          <li class="flow-item">
+            <div class="flow-num">2</div>
+            <div class="flow-text"><strong>入力・出力・判断ロジックを定義する</strong>　—　自動化の設計図を描く</div>
+          </li>
+          <li class="flow-item">
+            <div class="flow-num">3</div>
+            <div class="flow-text"><strong>機能を細分化して最初の一歩を決める</strong>　—　動くものを今週作る</div>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <button class="btn btn-primary btn-lg btn-full" onclick="startTraining()">研修を始める →</button>
+  </div>
+
+  <!-- ===================== STEP ===================== -->
+  <div id="screen-step" class="hidden">
+    <div class="header">
+      <div class="logo">
+        <div class="logo-mark">AP</div>
+        <div class="logo-name">AutoProof</div>
+      </div>
+    </div>
+
+    <div class="progress-wrap">
+      <div class="progress-meta">
+        <span class="progress-label" id="progress-label">STEP 1 / 3</span>
+        <span class="progress-count" id="progress-theme"></span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-body">
+        <div class="lesson-box">
+          <div class="lesson-header">解説</div>
+          <div id="lesson-content"></div>
+        </div>
+
+        <div class="step-theme" id="question-theme"></div>
+        <div class="question" id="question-text"></div>
+        <div class="hint" id="hint-text"></div>
+
+        <textarea id="answer-input" placeholder="ここに回答を入力してください..."></textarea>
+        <div class="error-msg" id="error-msg"></div>
+
+        <div class="mt-16">
+          <button class="btn btn-primary" id="score-btn" onclick="scoreAnswer()">採点する</button>
+        </div>
+
+        <div id="feedback-area" class="hidden">
+          <div class="feedback-box">
+            <div class="feedback-score" id="feedback-score"></div>
+            <div class="feedback-text" id="feedback-text"></div>
+            <div class="model-answer-box">
+              <div class="model-answer-label">模範解答</div>
+              <div class="model-answer-text" id="model-answer-text"></div>
+            </div>
+          </div>
+          <div class="mt-16 flex-gap">
+            <button class="btn btn-primary" id="next-btn" onclick="nextStep()">次へ →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== RESULT ===================== -->
+  <div id="screen-result" class="hidden">
+    <div class="header">
+      <div class="logo">
+        <div class="logo-mark">AP</div>
+        <div class="logo-name">AutoProof</div>
+      </div>
+      <div class="logo-sub">AI AUTOMATION SKILL CERTIFICATION</div>
+    </div>
+
+    <div class="card">
+      <div class="result-score-section">
+        <div class="result-score-label">認定スコア</div>
+        <div>
+          <span class="result-score-number" id="total-score">—</span>
+          <span class="result-score-denom"> / 100</span>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div class="card-body">
+        <div style="font-size:11px;font-weight:800;color:var(--gray-400);letter-spacing:.1em;margin-bottom:20px;">法人向け実績レポート</div>
+
+        <div class="result-section">
+          <div class="result-label">対象業務</div>
+          <div class="result-value">
+            問い合わせメール対応（週10時間の手動作業）<br>
+            <span style="font-size:12px;color:var(--gray-400);">メールを1件ずつ読み、返信文を手作業で作成・送信</span>
+          </div>
+        </div>
+
+        <div class="result-section">
+          <div class="result-label">自動化提案</div>
+          <div class="result-value" id="result-proposal">—</div>
+        </div>
+
+        <div class="result-section">
+          <div class="result-label">効率化実績（見込み）</div>
+          <div class="hours-row">
+            <div class="hours-box before">
+              <div class="hours-tag">BEFORE</div>
+              <div class="hours-num">10</div>
+              <div class="hours-unit">時間/週</div>
+            </div>
+            <div class="hours-arrow">→</div>
+            <div class="hours-box after">
+              <div class="hours-tag">AFTER</div>
+              <div class="hours-num" id="result-after">—</div>
+              <div class="hours-unit">時間/週</div>
+            </div>
+          </div>
+          <div class="reduction-badge" id="result-reduction">計算中...</div>
+        </div>
+
+        <div class="result-section">
+          <div class="result-label">使用ツール</div>
+          <div class="tools-wrap" id="result-tools"></div>
+        </div>
+
+        <div class="divider" style="margin:20px 0;"></div>
+        <div style="font-size:11px;font-weight:800;color:var(--gray-400);letter-spacing:.1em;margin-bottom:8px;">コピー用テキスト</div>
+        <div class="copy-block" id="copy-text"></div>
+        <button class="btn btn-primary btn-full" onclick="copyResult()">結果をコピー</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const TOPIC = {
+  baseline_hours: 10,
+  steps: [
+    {
+      id: 1,
+      theme: "業務を3分類して問題を特定する",
+      lesson_html: `
+        <h4>AIが得意な業務には3つの型がある</h4>
+        <ul>
+          <li>① データ処理：コピペ・転記・集計・変換</li>
+          <li>② コミュニケーション：メール返信・議事録・報告書の作成</li>
+          <li>③ 判断支援：分類・優先度付け・可否判定</li>
+        </ul>
+        <p style="margin-top:8px;">AIが特に得意なのは「コピペ・転記・<strong>要約・分類</strong>」を含む作業。繰り返し発生し、判断ミスが致命的でない業務ほど最初のテーマに最適です。</p>
+
+        <h4>問い合わせメール対応を分解すると…</h4>
+        <div class="lesson-flow">
+          <div class="lesson-flow-item"><span class="step-num">1</span> メールを読む（内容把握）</div>
+          <div class="lesson-flow-item"><span class="step-num">2</span> 分類する（緊急度・問い合わせ種別の判断）</div>
+          <div class="lesson-flow-item highlight"><span class="step-num">3</span> 返信文を考えて書く　← 最も時間がかかる</div>
+          <div class="lesson-flow-item"><span class="step-num">4</span> 送信する</div>
+        </div>
+        <p>Step3「返信文を書く」はAIが最も得意な作業です。ここだけ自動化しても全体工数の<strong>7〜8割を削減</strong>できます。</p>
+
+        <h4>この業務の分類</h4>
+        <p><span class="lesson-highlight">②コミュニケーション</span>（返信文生成）＋ <span class="lesson-highlight">③判断支援</span>（メール種別の分類）の組み合わせ。AIが得意なパターンに完全に当てはまります。</p>
+      `,
+      question: "このメール対応業務を3分類（データ処理/コミュニケーション/判断支援）のどれに当てはめますか？また、業務の中で最も時間がかかっているステップはどこで、なぜだと思いますか？",
+      hint: "ヒント：解説の「3分類」と「4つのStep」を使って答えてみてください",
+      model_answer: "②コミュニケーション＋③判断支援の組み合わせ。最も時間がかかるのは「Step3：返信文を書く」です。メールの内容・相手・状況に合わせた文章を毎回一から作るため、件数が多いほど工数が積み上がります。AIはテキスト生成を最も得意とするため、ここを任せると最大の効果が出ます。",
+      max_score: 25
+    },
+    {
+      id: 2,
+      theme: "入力・出力・判断ロジックを定義する",
+      lesson_html: `
+        <h4>自動化の設計は「3点セット」で考える</h4>
+        <ul>
+          <li>① <strong>入力サンプル（Input）</strong>：AIに何を渡すか</li>
+          <li>② <strong>出力サンプル（Output）</strong>：AIに何を出してほしいか</li>
+          <li>③ <strong>判断ロジック</strong>：「こういう場合はA、こういう場合はB」という基準</li>
+        </ul>
+        <p style="margin-top:8px;">「何を入れたら、何が出てほしいのか」をはっきりさせることが、自動化設計の第一歩です。</p>
+
+        <h4>メール対応の3点セット</h4>
+        <ul>
+          <li>Input：Gmailの受信メール（本文・件名・差出人名）</li>
+          <li>Output：返信文の下書き（件名・本文・署名付き）</li>
+          <li>判断ロジック：クレーム→謝罪を先頭に / 問い合わせ→情報提供と担当者案内 / サポート→手順説明</li>
+        </ul>
+
+        <h4>使うツールの構成</h4>
+        <div class="lesson-tool-chain">
+          <span class="tool-chip">Gmail</span>
+          <span class="tool-arrow">→</span>
+          <span class="tool-chip">Make</span>
+          <span class="tool-arrow">→</span>
+          <span class="tool-chip">Claude API</span>
+          <span class="tool-arrow">→</span>
+          <span class="tool-chip">返信文生成</span>
+          <span class="tool-arrow">→</span>
+          <span class="tool-chip">Gmail下書き保存</span>
+        </div>
+        <div class="lesson-tip">
+          <strong>最初は「全自動送信」ではなく「下書き保存」から。</strong><br>
+          人間が確認してから送る半自動が最初のステップとして安全です。精度が上がってから全自動に移行します。
+        </div>
+      `,
+      question: "このメール対応の自動化を実現するために、①入力（何を渡すか）②出力（何が出てほしいか）③判断ロジック（どんな基準で返信を変えるか）の3点を具体的に答えてください。使うツールも書いてください。",
+      hint: "ヒント：解説の「3点セット」と「ツール構成」を参考に、具体的に書いてみてください",
+      model_answer: "①Input：Gmailの受信メール（本文・件名・差出人名）②Output：返信文の下書き（件名・本文・署名付き）をGmailの下書きフォルダへ保存 ③判断ロジック：クレーム→謝罪文を先頭に配置、問い合わせ→情報提供＋担当者案内、サポート→手順説明。ツール：Gmail API（受信検知）→Make（フロー自動化）→Claude API（返信文生成）→Gmail下書き保存",
+      max_score: 50
+    },
+    {
+      id: 3,
+      theme: "機能を細分化して最初の一歩を決める",
+      lesson_html: `
+        <h4>全部いきなり自動化しようとしない</h4>
+        <p>業務全体を一気に自動化しようとすると、複雑になって動かなくなります。正しいアプローチは、業務を細かいステップに分解して「どこから始めるか」を1つに絞ることです。</p>
+
+        <h4>メール対応を5ステップに細分化すると</h4>
+        <div class="lesson-flow">
+          <div class="lesson-flow-item"><span class="step-num">1</span> 新着メールを検知する　（Make × Gmail API）</div>
+          <div class="lesson-flow-item"><span class="step-num">2</span> メール本文をClaudeに渡す　（Make × Claude API）</div>
+          <div class="lesson-flow-item highlight"><span class="step-num">3</span> 返信文を生成する　← まずここから</div>
+          <div class="lesson-flow-item"><span class="step-num">4</span> 生成した返信文を下書きに保存する　（Gmail API）</div>
+          <div class="lesson-flow-item"><span class="step-num">5</span> 担当者が確認して送信する　（手動）</div>
+        </div>
+
+        <h4>最初の一歩の選び方</h4>
+        <p>「一番時間がかかっているステップ」と「一番イライラしているステップ」を優先する。このメール対応なら → <strong>Step3「返信文を生成する」</strong>が最優先です。</p>
+
+        <div class="lesson-tip">
+          <strong>完璧を目指さない。</strong><br>
+          最初のゴールは「動くもの」を作ること。「Makeの無料アカウントを作って、テストメール1件に対してClaudeが返信文を生成できる状態にする」—これだけで最初の一歩として十分です。
+        </div>
+      `,
+      question: "メール対応の自動化を今週から実際に動かすとしたら、最初の一歩は何ですか？業務を細分化したうえで、どのステップから始めるか理由とともに答えてください。",
+      hint: "ヒント：解説の「5ステップへの細分化」を使って、まず1つだけ選んでください",
+      model_answer: "Step3「返信文を生成する」から始める。理由：最も時間がかかっている工程であり、ここだけ動けば工数削減の実感が得られるから。具体的な最初の一歩：Makeの無料アカウントを作成し、テストメール1件の本文をClaudeに渡して返信文を生成させる。Step1・2・4は後から追加できる。",
+      max_score: 25
+    }
+  ]
+};
+
+const state = {
+  currentStep: 0,
+  answers: []
+};
+
+function showScreen(name) {
+  ['top', 'step', 'result'].forEach(s => {
+    document.getElementById('screen-' + s).classList.add('hidden');
+  });
+  document.getElementById('screen-' + name).classList.remove('hidden');
+  window.scrollTo(0, 0);
+}
+
+function startTraining() {
+  state.currentStep = 0;
+  state.answers = [];
+  loadStep(0);
+  showScreen('step');
+}
+
+function loadStep(idx) {
+  const step = TOPIC.steps[idx];
+  const pct = (idx / TOPIC.steps.length) * 100;
+
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('progress-label').textContent = 'STEP ' + step.id + ' / ' + TOPIC.steps.length;
+  document.getElementById('progress-theme').textContent = step.theme;
+  document.getElementById('lesson-content').innerHTML = step.lesson_html;
+  document.getElementById('question-theme').textContent = step.theme.toUpperCase();
+  document.getElementById('question-text').textContent = step.question;
+  document.getElementById('hint-text').textContent = step.hint;
+  document.getElementById('answer-input').value = '';
+  document.getElementById('feedback-area').classList.add('hidden');
+  document.getElementById('error-msg').classList.remove('show');
+
+  const btn = document.getElementById('score-btn');
+  btn.disabled = false;
+  btn.innerHTML = '採点する';
+  btn.style.display = 'inline-flex';
+}
+
+async function scoreAnswer() {
+  const answer = document.getElementById('answer-input').value.trim();
+  const errEl = document.getElementById('error-msg');
+  if (!answer) {
+    errEl.textContent = '回答を入力してください';
+    errEl.classList.add('show');
+    return;
+  }
+  errEl.classList.remove('show');
+
+  const step = TOPIC.steps[state.currentStep];
+  const btn = document.getElementById('score-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<div class="spinner"></div>採点中...';
+
+  try {
+    const prompt = `あなたはAI業務自動化研修の採点者です。
+
+お題: 「問い合わせメールを一件ずつ読んで手動で返信している（週10時間）」
+設問: ${step.question}
+満点: ${step.max_score}点
+採点基準: 問題の本質を捉えているか、具体性があるか、論理的か
+
+受講者の回答:
+${answer}
+
+以下のJSON形式のみで返してください（前後に余分なテキスト不要）:
+{"score": 数値, "feedback": "フィードバック（日本語・2〜3文）", "tools_mentioned": ["ツール名"]}`;
+
+    const text = await callAPI(prompt);
+    const parsed = JSON.parse(text);
+
+    state.answers.push({
+      step_id: step.id,
+      answer,
+      score: parsed.score,
+      feedback: parsed.feedback,
+      tools: parsed.tools_mentioned || []
+    });
+
+    document.getElementById('feedback-score').textContent = parsed.score + ' / ' + step.max_score + '点';
+    document.getElementById('feedback-text').textContent = parsed.feedback;
+    document.getElementById('model-answer-text').textContent = step.model_answer;
+    document.getElementById('feedback-area').classList.remove('hidden');
+    btn.style.display = 'none';
+
+    const newPct = ((state.currentStep + 1) / TOPIC.steps.length) * 100;
+    document.getElementById('progress-fill').style.width = newPct + '%';
+
+  } catch (e) {
+    btn.disabled = false;
+    btn.innerHTML = '採点する';
+    errEl.textContent = '採点中にエラーが発生しました。もう一度お試しください。';
+    errEl.classList.add('show');
+  }
+}
+
+async function nextStep() {
+  state.currentStep++;
+  if (state.currentStep >= TOPIC.steps.length) {
+    await buildResult();
+    showScreen('result');
+  } else {
+    loadStep(state.currentStep);
+  }
+}
+
+async function buildResult() {
+  const total = state.answers.reduce((s, a) => s + a.score, 0);
+  document.getElementById('total-score').textContent = total;
+
+  const allTools = [...new Set(state.answers.flatMap(a => a.tools))];
+  const answersText = state.answers.map((a, i) => `Step${i + 1}: ${a.answer}`).join('\n\n');
+
+  try {
+    const prompt = `お題: 問い合わせメール対応（週10時間の手動業務）
+受講者の回答:
+${answersText}
+
+この自動化提案が実行された場合を見積もってください。
+以下のJSON形式のみで返してください:
+{"optimized_hours": 数値, "reduction_rate": 数値, "tools_used": ["ツール名"], "proposal": "自動化提案の要約（1〜2文）"}`;
+
+    const text = await callAPI(prompt);
+    const r = JSON.parse(text);
+    const tools = (r.tools_used && r.tools_used.length) ? r.tools_used : allTools;
+
+    document.getElementById('result-proposal').textContent = r.proposal;
+    document.getElementById('result-after').textContent = r.optimized_hours;
+    document.getElementById('result-reduction').textContent = '削減率 ' + r.reduction_rate + '%';
+    document.getElementById('result-tools').innerHTML = tools.map(t => `<span class="tools-chip">${t}</span>`).join('');
+
+    const copyText =
+`━━━━━━━━━━━━━━━━━━━━━━━━━━
+AutoProof  AI業務自動化 認定結果
+━━━━━━━━━━━━━━━━━━━━━━━━━━
+認定スコア: ${total} / 100
+
+【対象業務】
+問い合わせメール対応（週10時間の手動作業）
+
+【自動化提案】
+${r.proposal}
+
+【効率化実績（見込み）】
+Before: 週10時間
+After:  週${r.optimized_hours}時間
+削減率: ${r.reduction_rate}%（週${10 - r.optimized_hours}時間を他業務へ）
+
+【使用ツール】
+${tools.join(' / ')}
+━━━━━━━━━━━━━━━━━━━━━━━━━━`;
+
+    document.getElementById('copy-text').textContent = copyText;
+
+  } catch (e) {
+    document.getElementById('result-proposal').textContent = '取得できませんでした';
+    document.getElementById('result-after').textContent = '—';
+    document.getElementById('result-reduction').textContent = '—';
+    if (allTools.length) {
+      document.getElementById('result-tools').innerHTML = allTools.map(t => `<span class="tools-chip">${t}</span>`).join('');
+    }
+  }
+}
+
+async function callAPI(prompt) {
+  const res = await fetch('/api/score', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ prompt })
+  });
+  if (!res.ok) throw new Error('API error ' + res.status);
+  const data = await res.json();
+  return data.content[0].text;
+}
+
+function copyResult() {
+  const text = document.getElementById('copy-text').textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = event.currentTarget;
+    btn.textContent = 'コピーしました！';
+    setTimeout(() => btn.textContent = '結果をコピー', 2000);
+  });
+}
+</script>
+</body>
+</html>
