@@ -691,7 +691,8 @@ async function callAPI(prompt) {
   });
   if (!res.ok) throw new Error('API error ' + res.status);
   const data = await res.json();
-  return data.content[0].text;
+  const text = data.content[0].text;
+  return text.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '').trim();
 }
 
 function copyResult() {
